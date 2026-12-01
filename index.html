@@ -71,12 +71,17 @@ tr:hover td{background:#fafbfc}
 .val2{font-size:20px;font-weight:800;line-height:1}
 .frow{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .sep{font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 6px}
-.kb{display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:10px;overflow-x:auto;align-items:start;padding-bottom:8px}
+.kb{display:grid;grid-template-columns:repeat(6,minmax(248px,1fr));gap:10px;overflow-x:auto;align-items:start;padding-bottom:8px}
+.fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.fc{margin-bottom:0}
+.fcm{font-size:11px;color:var(--m)}
 .kbmv{font-size:11px;padding:3px 4px;max-width:125px}
 .kbc{background:var(--s2);border:1px solid var(--b);border-radius:8px;min-width:0}
 .kbt{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:4px solid var(--g);border-radius:8px 8px 0 0;font-size:12px;font-weight:800;color:var(--g);background:var(--s)}
 .kbl{padding:8px;max-height:72vh;overflow-y:auto}
 .kbcard{background:var(--s);border:1px solid var(--b);border-radius:6px;padding:9px 10px;margin-bottom:8px}
+.kbth{width:36px;height:36px;border-radius:5px;object-fit:cover;border:1px solid var(--b);cursor:pointer;flex-shrink:0}
+.kbnum{display:flex;align-items:center;gap:7px;min-width:0}
 .kbh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
 .kbcli{font-weight:700;font-size:12px}
 .kbp{font-size:11px;color:var(--m);margin:3px 0}
@@ -280,30 +285,23 @@ async function printOP(id){
     '</div>';
   }).join('');
   var legacy=(!temEstr&&szRows)?'<table style="border-collapse:collapse;margin-bottom:12px">'+szRows+'</table>':'';
-  var etList=['Corte','Designer','Personalização','Silk','Costura','Revisão'];
-  var etIdx=['Corte','Designer','Personalização','Silk','Costura','Revisão','Concluída'].indexOf(op.etapa||'Corte');
-  var etH=etList.map((e,i)=>{
-    var done=i<etIdx,act=i===etIdx;
-    var bg=act?'#1a4a1f':done?'#eaf4ee':'#f9f9f9';
-    var co=act?'#fff':done?'#1a6b3a':'#888';
-    var bd=act?'#1a4a1f':done?'#1a6b3a':'#ccc';
-    return `<div style="flex:1;border:2px solid ${bd};background:${bg};padding:10px 4px;text-align:center;font-size:11px;font-weight:700;color:${co};border-right:none">${e}<div style="margin-top:8px;font-size:10px">Resp.:<br><span style="display:inline-block;width:80%;border-bottom:1px solid #ccc">&nbsp;</span></div><div style="margin-top:5px;font-size:10px">Data:<span style="display:inline-block;width:55%;border-bottom:1px solid #ccc">&nbsp;</span></div><div style="margin-top:6px">OK? [ ]</div></div>`;
-  }).join('')+'<div style="flex:1;border:2px solid #ccc;background:#f9f9f9;padding:10px 4px;text-align:center;font-size:11px;font-weight:700;color:#888">Revisão<div style="margin-top:8px">OK? [ ]</div></div>';
+  var thumb='';
+  if(op.imagem_path){try{var tu=await DB.storage.from('op-imagens').createSignedUrl(op.imagem_path,3600);if(tu.data&&tu.data.signedUrl)thumb='<img src="'+esc(tu.data.signedUrl)+'" style="height:56px;max-width:90px;object-fit:cover;border:1px solid #ccc;border-radius:4px">';}catch(e){}}
+  var descP=op.descricao_peca!=null&&op.descricao_peca!==''?op.descricao_peca:(op.arte||'');
   var w=window.open('','_blank','width=800,height=900');
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${op.num}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;font-size:13px;padding:20px;color:#1a1d23}.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #1a4a1f}.logo{background:#1a4a1f;color:#fff;padding:7px 12px;border-radius:5px;font-weight:800}.row{display:flex;gap:12px;margin-bottom:8px}.col{flex:1}.lbl{font-size:10px;color:#888;font-weight:700;text-transform:uppercase;margin-bottom:2px}h2{font-size:11px;font-weight:700;color:#1a4a1f;margin:12px 0 5px;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:3px}@media print{button{display:none}}</style></head><body>
     <div class="hdr"><div><div class="logo">NorteSul Uniformes e Confecções</div><div style="font-size:10px;color:#888;margin-top:3px">CNPJ 57.455.801/0001-69</div></div>
-    <div style="text-align:right"><div style="font-size:22px;font-weight:800;color:#1a4a1f">${op.num}</div><div style="font-size:11px;color:#888">${op.vendedor} — ${dBR(op.criada_em?.slice(0,10)||'')}</div><div style="color:#b92c2c;font-weight:700">Entrega: ${dBR(op.entrega)}</div></div></div>
-    ${op.arte?`<div style="background:#fceaea;border:2px solid #b92c2c;border-radius:4px;padding:8px 12px;margin-bottom:10px;font-weight:700;color:#b92c2c">ATENÇÃO — ARTE: ${op.arte}</div>`:''}
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:flex-end">${thumb}<div style="text-align:right"><div style="font-size:22px;font-weight:800;color:#1a4a1f">${op.num}</div><div style="font-size:11px;color:#888">${op.vendedor} — ${dBR(op.criada_em?.slice(0,10)||'')}</div><div style="color:#b92c2c;font-weight:700">Entrega: ${dBR(op.entrega)}</div></div></div></div>
+    ${false?`<div style="background:#fceaea;border:2px solid #b92c2c;border-radius:4px;padding:8px 12px;margin-bottom:10px;font-weight:700;color:#b92c2c">ATENÇÃO — ARTE: ${op.arte}</div>`:''}
     <h2>Dados</h2>
-    <div class="row"><div class="col"><div class="lbl">Cliente</div><b>${op.cliente}</b></div><div class="col"><div class="lbl">Faccionista</div>${op.faccionista_nome||'--'}</div><div class="col"><div class="lbl">Personalização</div>${op.personalizacao}</div></div>
+    <div class="row"><div class="col"><div class="lbl">Cliente</div><b style="font-size:15px">${esc(op.cliente)}</b></div><div class="col"><div class="lbl">Data de entrega</div><b style="font-size:15px;color:#b92c2c">${dBR(op.entrega)}</b></div></div>
+    ${descP?`<div class="row"><div class="col"><div class="lbl">Descrição da peça</div><b>${esc(descP)}</b></div></div>`:''}
+    <div class="row"><div class="col"><div class="lbl">Faccionista</div>${esc(op.faccionista_nome||'--')}${op.faccionista_nome&&(op.envio_costura||op.retorno_costura)?`<div style="font-size:11px;color:#555;margin-top:2px">Envio: ${dBR(op.envio_costura)} · Recebimento: ${dBR(op.retorno_costura)}</div>`:''}</div><div class="col"><div class="lbl">Personalização</div>${esc(op.personalizacao||'--')}${op.personalizacao_desc?`<div style="font-size:12px;margin-top:3px;white-space:pre-wrap">${esc(op.personalizacao_desc)}</div>`:''}</div></div>
     <div class="row"><div class="col"><div class="lbl">Tecido</div>${op.tecido||'--'}</div><div class="col"><div class="lbl">Cor</div>${op.cor||'--'}</div><div class="col"><div class="lbl">Gola</div>${op.gola||'--'}</div></div>
     ${op.obs?`<div class="row"><div class="col"><div class="lbl">Obs</div>${op.obs}</div></div>`:''}
     <h2>Produtos e tamanhos — Total: ${op.total_pecas} peças</h2>${prods||'<span style="color:#888">Nenhum produto</span>'}${legacy}
-    <h2>Fluxo</h2><div style="display:flex;margin-bottom:16px">${etH}</div>
-    <div style="border:1px solid #ddd;border-radius:4px;padding:10px;font-size:11px;color:#888"><b style="color:#1a1d23">Assinaturas:</b><br><br>
-    <div style="display:flex;gap:30px;margin-top:6px"><div>Corte: ___________________________ Data: _______</div><div>Designer: ___________________________ Data: _______</div></div>
-    <div style="display:flex;gap:30px;margin-top:10px"><div>Personalização: ___________________________ Data: _______</div></div>
-    <div style="display:flex;gap:30px;margin-top:10px"><div>Costura: ___________________________ Data: _______</div><div>Revisão: ___________________________ Data: _______</div></div></div>
+    <div style="margin-top:26px;font-size:12px"><b style="color:#1a1d23">Assinaturas</b>
+    ${['Corte','Designer','Personalização','Costura','Revisão'].map(function(n){return '<div style="margin-top:16px;display:flex;gap:14px;align-items:flex-end"><span style="width:110px;font-weight:700">'+n+'</span><span style="flex:1;border-bottom:1px solid #555">&nbsp;</span><span>Data:</span><span style="width:90px;border-bottom:1px solid #555">&nbsp;</span></div>';}).join('')}</div>
     <div style="text-align:center;margin-top:14px"><button onclick="window.print()" style="background:#1a4a1f;color:#fff;border:none;padding:9px 22px;border-radius:5px;font-size:13px;font-weight:700;cursor:pointer">Imprimir / PDF</button></div>
     </body></html>`);
   w.document.close();
@@ -368,10 +366,11 @@ async function editProd(id){
       <div class="f"><label>Nome</label><input id="epn" value="${p.nome}" maxlength="50"></div>
       <div class="f"><label>Preço R$</label><input type="number" id="epv" step="0.01" value="${p.valor_venda||0}"></div>
     </div>
+    <div class="row r1"><div class="f"><label>Valor da costura R$ (pago à faccionista, por peça)</label><input type="number" id="epvc" step="0.01" min="0" value="${p.valor_costura||0}"></div></div>
     <div class="row r1"><div class="f"><label>Descrição</label><textarea id="epd" rows="2">${p.descricao||''}</textarea></div></div>
     <div class="frow"><button class="btn bs" onclick="closeM()">Cancelar</button><button class="btn ba" id="btn-ep">Salvar</button></div>`);
   g('btn-ep').onclick=async()=>{
-    await DB.from('produtos').update({nome:v('epn'),valor_venda:fv('epv'),descricao:v('epd')}).eq('id',_mid);
+    await DB.from('produtos').update({nome:v('epn'),valor_venda:fv('epv'),valor_costura:fv('epvc'),descricao:v('epd')}).eq('id',_mid);
     closeM();alert('Atualizado!');pgCad('prod');
   };
 }
@@ -383,9 +382,18 @@ async function delProd(id,nome){if(!confirm('Excluir '+nome+'?'))return;await DB
 
 
 // ━━ EXPEDIÇÃO ━━
-async function pgExp(){
-  var {data:ops}=await DB.from('ops').select('id,num,cliente,entrega,total_pecas,retirado').eq('etapa','Concluída').order('criada_em',{ascending:false});ops=ops||[];
-  var prontos=ops.filter(o=>!o.retirado),ret=ops.filter(o=>o.retirado);
+async function pgExp(todas){
+  var r=await DB.from('ops').select('id,num,cliente,entrega,total_pecas,retirado,data_retirada,criada_em,expedido_por').eq('etapa','Concluída').order('criada_em',{ascending:false});
+  var ops=r.data||[];
+  // registros de expedição com mais de 4 meses são apagados
+  var lim=new Date();lim.setMonth(lim.getMonth()-4);var limT=lim.getTime();
+  var venc=ops.filter(function(o){return o.retirado&&new Date(o.data_retirada||o.criada_em).getTime()<limT;});
+  var aApagar=venc.filter(function(o){return o.expedido_por;});
+  for(var k=0;k<aApagar.length;k++){await DB.from('ops').update({expedido_por:null}).eq('id',aApagar[k].id);}
+  var prontos=ops.filter(function(o){return !o.retirado;});
+  var ret=ops.filter(function(o){return o.retirado&&new Date(o.data_retirada||o.criada_em).getTime()>=limT;});
+  ret.sort(function(a,b){return String(b.data_retirada||'').localeCompare(String(a.data_retirada||''));});
+  var vis=todas?ret:ret.slice(0,15);
   var mc=g('mc');
   mc.innerHTML=`<b style="font-size:15px;color:var(--g)">Expedição</b>
     <div class="card" style="padding:0;margin-top:10px">
@@ -393,18 +401,31 @@ async function pgExp(){
       <div class="tw"><table><thead><tr><th>OP</th><th>Cliente</th><th>Peças</th><th>Prazo</th><th></th></tr></thead><tbody id="exp-rows"></tbody></table></div>
     </div>
     <div class="card" style="padding:0">
-      <div style="padding:8px 12px;border-bottom:1px solid var(--b);font-size:12px;font-weight:700;color:var(--g)">Retiradas recentes</div>
-      <div class="tw"><table><thead><tr><th>OP</th><th>Cliente</th><th>Peças</th><th>Status</th></tr></thead>
-      <tbody>${ret.slice(0,15).map(o=>`<tr><td><b>${o.num}</b></td><td>${o.cliente}</td><td>${o.total_pecas} pcs</td><td><span class="badge bok">Retirado</span></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--m);padding:14px">Nenhuma retirada.</td></tr>'}
-      </tbody></table></div>
+      <div style="padding:8px 12px;border-bottom:1px solid var(--b);font-size:12px;font-weight:700;color:var(--g);display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${todas?'Todas as retiradas':'Retiradas recentes'} (${vis.length}${todas?'':' de '+ret.length})</span><button class="btn bs sm" id="btn-exp-todas" style="margin-left:auto">${todas?'Mostrar só as recentes':'Ver OPs retiradas (ocultas) — todas'}</button></div>
+      <div class="tw"><table><thead><tr><th>OP</th><th>Cliente</th><th>Peças</th><th>Retirada em</th><th>Expedido por</th><th></th></tr></thead>
+      <tbody id="exp-ret">${vis.length?'':'<tr><td colspan="6" style="text-align:center;color:var(--m);padding:14px">Nenhuma retirada.</td></tr>'}</tbody></table></div>
+      <div style="padding:7px 12px;font-size:11px;color:var(--m)">Os registros de expedição são apagados automaticamente depois de 4 meses. A OP em si continua guardada.</div>
     </div>`;
+  g('btn-exp-todas').onclick=function(){pgExp(!todas);};
+  var tr0=g('exp-ret');
+  vis.forEach(function(o){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><b>'+esc(o.num)+'</b></td><td>'+esc(o.cliente)+'</td><td>'+(o.total_pecas||0)+' pcs</td><td>'+_dtBR(o.data_retirada)+'</td><td>'+(o.expedido_por?esc(o.expedido_por):'<span style="color:var(--m)">--</span>')+'</td><td></td>';
+    var b=document.createElement('button');b.className='btn bs sm';b.textContent='PDF';b.onclick=function(){printOP(o.id);};
+    tr.lastElementChild.appendChild(b);tr0.appendChild(tr);
+  });
   var tbody=g('exp-rows');
   if(!prontos.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--m);padding:16px">Nenhum trabalho aguardando retirada.</td></tr>';}
-  prontos.forEach(op=>{
+  prontos.forEach(function(op){
     var tr=document.createElement('tr');
-    tr.innerHTML=`<td><b>${op.num}</b></td><td>${op.cliente}</td><td>${op.total_pecas} pcs</td><td>${dBR(op.entrega)}</td><td></td>`;
+    tr.innerHTML='<td><b>'+esc(op.num)+'</b></td><td>'+esc(op.cliente)+'</td><td>'+(op.total_pecas||0)+' pcs</td><td>'+dBR(op.entrega)+'</td><td></td>';
     var b=document.createElement('button');b.className='btn bg2 sm';b.textContent='Confirmar retirada';
-    b.onclick=async()=>{if(!confirm('Confirmar retirada da '+op.num+'?'))return;await DB.from('ops').update({retirado:true,data_retirada:new Date().toISOString()}).eq('id',op.id);await au('RETIRADA','ops',op.num,{por:U.nome});pgExp();};
+    b.onclick=async function(){
+      if(!confirm('Confirmar retirada da '+op.num+'? Ficará registrado que você expediu o pedido.'))return;
+      var u=await DB.from('ops').update({retirado:true,data_retirada:new Date().toISOString(),expedido_por:U.nome}).eq('id',op.id).select('id');
+      if(u.error||!u.data||!u.data.length){alert('Não consegui registrar a retirada: '+(u.error?u.error.message:'permissão negada.'));return;}
+      await au('RETIRADA','ops',op.num,{por:U.nome});pgExp(todas);
+    };
     tr.lastElementChild.appendChild(b);tbody.appendChild(tr);
   });
 }
@@ -471,15 +492,28 @@ async function moverOP(num,cliente,etAnt,etNova,criar){
   var r=await DB.from('ops').update({etapa:etNova}).eq('num',num).select('id');
   if(r.error||!r.data||!r.data.length){alert('A OP '+num+' NÃO mudou de etapa: '+(r.error?r.error.message:'o banco não permitiu a alteração (permissão do seu usuário).'));return false;}
   await au('MOVEU_OP','ops',num,{cliente:cliente,de:etAnt,para:etNova});
+  if(passouCostura(etAnt,etNova))await registrarCostura(num);
   var er=await _sincTar(num,cliente,etAnt,etNova,criar);
   if(er)alert('A OP mudou de etapa, mas as tarefas não foram atualizadas por completo: '+er);
   return true;
+}
+var _kbTh={},_kbThT=0;
+async function kbThumbs(){
+  var ps=_kbOps.filter(function(o){return o.imagem_path;}).map(function(o){return o.imagem_path;});
+  if(!ps.length)return;
+  var vencido=Date.now()-_kbThT>50*60e3;
+  var falta=ps.filter(function(p){return vencido||!_kbTh[p];});
+  if(!falta.length)return;
+  try{
+    var r=await DB.storage.from('op-imagens').createSignedUrls(falta,3600);
+    if(r&&r.data){if(vencido)_kbTh={};r.data.forEach(function(x){if(x.signedUrl)_kbTh[x.path]=x.signedUrl;});_kbThT=Date.now();}
+  }catch(e){}
 }
 async function kbRefresh(){
   if(!g('kb-board'))return;
   var r=await DB.from('ops').select('id,num,cliente,entrega,etapa,personalizacao,faccionista_nome,total_pecas,retirado,data_retirada,produtos,criada_em,imagem_path,imagem_nome,liberada').order('criada_em',{ascending:false});
   if(r.error||!g('kb-board'))return;
-  _kbOps=(r.data||[]).filter(function(o){return kbEdita()||o.liberada!==false;});kbDesenhar();
+  _kbOps=(r.data||[]).filter(function(o){return kbEdita()||o.liberada!==false;});await kbThumbs();kbDesenhar();
 }
 var _pgAtual='';
 setInterval(function(){
@@ -633,6 +667,7 @@ async function concTar(id,titulo){
           var ne=v('prox-et');
           var ro=await DB.from('ops').update({etapa:ne}).eq('num',opAt.num).select('id');
           if(ro.error||!ro.data||!ro.data.length){closeM();alert('A OP NÃO mudou de etapa: '+(ro.error?ro.error.message:'o banco não permitiu a alteração (permissão do seu usuário).')+' A tarefa foi concluída, mas a OP continua em '+opAt.etapa+'.');pgTar();return;}
+          if(passouCostura(opAt.etapa,ne))await registrarCostura(opAt.num);
           var ns=ETAPA_SETOR[ne]||null;
           if(ns){var ri=await DB.from('tarefas').insert({op_num:opAt.num,titulo:ne+' — OP '+opAt.num+' ('+opAt.cliente+')',descricao:'Avançada de '+opAt.etapa+' para '+ne+'.',setor:ns,prioridade:3,data_agendada:hoje(),status:'pendente',criado_por:U.nome});
             if(ri.error){alert('A OP mudou de etapa, mas a tarefa da próxima etapa NÃO foi criada: '+ri.error.message);}}
@@ -891,16 +926,17 @@ async function pgOP(editId){
   <div class="card">
     <div class="row">
       <div class="f"><label>OP</label><input id="on" value="${esc(nx)}" readonly></div>
-      <div class="f"><label>Entrega</label><input id="oent" type="date" value="${op&&op.entrega?op.entrega:''}"></div>
+      <div class="f"><label>Entrega *</label><input id="oent" type="date" value="${op&&op.entrega?op.entrega:''}"></div>
     </div>
     <div class="row r1"><div class="f"><label>Cliente *</label><input id="ocli" placeholder="Nome do cliente" value="${val('cliente')}"></div></div>
     <div class="row">
       <div class="f"><label>Vendedor</label><input id="ovend" value="${op?val('vendedor'):esc(U.nome)}"${op?'':' readonly'}></div>
-      <div class="f"><label>Arte / referência</label><input id="oarte" placeholder="Verificar antes de produzir" value="${val('arte')}"></div>
+      <div class="f"><label>Rápida descrição da peça</label><input id="odesc" maxlength="120" placeholder="Ex: Polo verde com bordado no peito" value="${esc(op?(op.descricao_peca!=null?op.descricao_peca:(op.arte||'')):'')}"></div>
     </div>
     ${extraEdit}
     <div class="sep">Personalização</div>
     <div class="tags" id="tpers">${pers.map(function(t){return '<div class="tag'+(t===_ps?' on':'')+'" data-v="'+esc(t)+'">'+esc(t)+'</div>';}).join('')}</div>
+    <div class="row r1" style="margin-top:8px"><div class="f"><label>Descrição da personalização <span id="opdesc-n" style="color:var(--m);font-weight:400">(0/400)</span></label><textarea id="opdesc" rows="3" maxlength="400" placeholder="Posição, tamanho, cores e detalhes da personalização...">${esc(op&&op.personalizacao_desc?op.personalizacao_desc:'')}</textarea></div></div>
     <div class="sep" style="display:flex;justify-content:space-between;align-items:center">
       <span>Produtos</span><button class="btn bs sm" id="btn-add-prod">+ Adicionar produto</button>
     </div>
@@ -916,8 +952,8 @@ async function pgOP(editId){
       <div class="f"><label>Faccionista</label>
         <select id="ofac"><option value="">Selecione...</option>${facOpts}</select>
       </div>
-      <div class="f"><label>Data envio</label><input type="date" id="oenv" value="${op&&op.envio_costura?op.envio_costura:''}"></div>
-      <div class="f"><label>Data retorno</label><input type="date" id="oret" value="${op&&op.retorno_costura?op.retorno_costura:''}"></div>
+      <div class="f"><label>Data de envio *</label><input type="date" id="oenv" value="${op&&op.envio_costura?op.envio_costura:''}"></div>
+      <div class="f"><label>Data de recebimento *</label><input type="date" id="oret" value="${op&&op.retorno_costura?op.retorno_costura:''}"></div>
     </div>
     <div class="row r3">
       <div class="f"><label>Tecido</label><input id="otec" placeholder="Ex: Malha PP 30.1" value="${val('tecido')}"></div>
@@ -938,6 +974,7 @@ async function pgOP(editId){
     g('btn-cancelar-base').onclick=function(){go('kb');};
   }
   g('btn-add-prod').onclick=function(){addProd(prods);};
+  g('opdesc').oninput=function(){g('opdesc-n').textContent='('+this.value.length+'/400)';};g('opdesc').oninput();
   g('tpers').querySelectorAll('.tag').forEach(function(tag){
     tag.onclick=function(){
       g('tpers').querySelectorAll('.tag').forEach(function(t){t.classList.remove('on');});
@@ -964,6 +1001,12 @@ async function salvarOP(){
   if(U.nivel==='operacional'&&!(op&&kbEdita())){alert('Sem permissão.');return;}
   var cli=v('ocli').trim();
   if(!cli){alert('Informe o cliente.');return;}
+  if(!v('oent')){alert('Informe a data de entrega.');return;}
+  if(g('ofac').value){
+    if(!v('oenv')){alert('Informe a data de envio para a faccionista.');return;}
+    if(!v('oret')){alert('Informe a data de recebimento da faccionista.');return;}
+    if(v('oret')<v('oenv')){alert('A data de recebimento não pode ser antes da data de envio.');return;}
+  }
   var ruim=null;
   document.querySelectorAll('.pcard').forEach(function(card,ix){
     var ci=card.id.slice(2),sel=g('pm'+ci),sub=0;
@@ -982,7 +1025,7 @@ async function salvarOP(){
     faccionista_id:facId||null,faccionista_nome:facNome,
     envio_costura:v('oenv')||null,retorno_costura:v('oret')||null,
     tecido:v('otec'),cor:v('ocor'),gola:v('ogola'),punho:v('opunho'),
-    abertura:v('oaber'),cobre:v('ocobre'),bolso:v('obolso'),obs:v('oobs-geral'),arte:v('oarte'),
+    abertura:v('oaber'),cobre:v('ocobre'),bolso:v('obolso'),obs:v('oobs-geral'),descricao_peca:v('odesc').trim(),personalizacao_desc:v('opdesc').trim().slice(0,400),
     total_pecas:tot,sizes:getSz(),produtos:produtos
   };
   var res,alt=[];
@@ -991,7 +1034,8 @@ async function salvarOP(){
     dados.etapa=v('oetapa')||op.etapa;
     dados.retirado=v('oretirado')==='1';
     dados.data_retirada=dados.retirado?(op.data_retirada||new Date().toISOString()):null;
-    ['cliente','entrega','vendedor','personalizacao','faccionista_nome','envio_costura','retorno_costura','tecido','cor','gola','punho','abertura','cobre','bolso','obs','arte','etapa'].forEach(function(k){
+    dados.expedido_por=dados.retirado?((op.retirado&&op.expedido_por)?op.expedido_por:U.nome):null;
+    ['cliente','entrega','vendedor','personalizacao','faccionista_nome','envio_costura','retorno_costura','tecido','cor','gola','punho','abertura','cobre','bolso','obs','descricao_peca','personalizacao_desc','etapa'].forEach(function(k){
       var a=op[k]==null?'':String(op[k]),b=dados[k]==null?'':String(dados[k]);
       if(a!==b)alt.push(k);
     });
@@ -1007,6 +1051,7 @@ async function salvarOP(){
     await au('EDITOU_OP','ops',op.num,{cliente:cli,campos:alt.join(', ')||'nenhum'});
     var msgT='';
     if(dados.etapa!==op.etapa){
+      if(passouCostura(op.etapa,dados.etapa))await registrarCostura(op.num);
       var e1=await _sincTar(op.num,cli,op.etapa,dados.etapa,true);
       msgT=e1?' Atenção: as tarefas não foram atualizadas ('+e1+').':' Tarefas dos setores atualizadas.';
     }
@@ -1033,11 +1078,12 @@ async function pgKb(){
   var mc=g('mc');mc.innerHTML=ld();
   var r=await DB.from('ops').select('id,num,cliente,entrega,etapa,personalizacao,faccionista_nome,total_pecas,retirado,data_retirada,produtos,criada_em,imagem_path,imagem_nome,liberada').order('criada_em',{ascending:false});
   if(r.error){mc.innerHTML='<div class="alert ar">Erro ao carregar as OPs: '+esc(r.error.message)+'</div>';return;}
-  _kbOps=(r.data||[]).filter(function(o){return kbEdita()||o.liberada!==false;});_kbBusca='';_kbAntigas=false;
+  _kbOps=(r.data||[]).filter(function(o){return kbEdita()||o.liberada!==false;});await kbThumbs();_kbBusca='';_kbAntigas=false;
   mc.innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <div><b style="font-size:15px;color:var(--g)">OP's em aberto</b>${kbEdita()?'':'<span class="badge bgy" style="margin-left:8px">Somente visualização</span>'}<span id="kb-pend"></span><span id="kb-res" style="font-size:11px;color:var(--m);margin-left:8px"></span></div>
       <input id="kb-q" placeholder="Buscar por OP ou cliente..." style="max-width:260px">
     </div>
+    <div id="kb-prazo"></div>
     <div id="kb-board"></div>`;
   g('kb-q').oninput=function(){_kbBusca=this.value.trim().toLowerCase();kbDesenhar();};
   kbDesenhar();
@@ -1071,6 +1117,16 @@ function kbDesenhar(){
   });
 
   var res=g('kb-res');if(res)res.textContent=emProd+' em produção';
+  var abertas=_kbOps.filter(function(o){return o.etapa!=='Concluída';}),atr=abertas.filter(function(o){return o.entrega&&o.entrega<hojeS;}).length;
+  var pz=g('kb-prazo');
+  if(pz){
+    if(!abertas.length)pz.innerHTML='';
+    else{
+      var okN=abertas.length-atr,pOk=Math.round(okN*100/abertas.length),pAt=100-pOk;
+      pz.innerHTML='<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:6px"><span style="color:var(--ok)">No prazo: '+pOk+'% ('+okN+')</span><span style="color:var(--m);font-weight:600">'+abertas.length+' trabalho(s) em produção</span><span style="color:var(--r)">Em atraso: '+pAt+'% ('+atr+')</span></div>'+
+        '<div id="kb-prazo-bar" style="height:14px;border-radius:7px;overflow:hidden;display:flex;background:#ddd"><div style="width:'+pOk+'%;background:var(--ok)"></div><div style="width:'+pAt+'%;background:var(--r)"></div></div></div>';
+    }
+  }
   var board=g('kb-board');board.innerHTML='';
   var grid=document.createElement('div');grid.className='kb';
   cols.forEach(function(col,ix){
@@ -1103,7 +1159,8 @@ function kbCard(o,hojeS){
       :'<span class="badge bwn">Aguardando retirada</span>';
   }
   if(o.liberada===false)rodape+='<span class="badge bred">Sem tarefa — não aparece para os setores</span>';
-  d.innerHTML='<div class="kbh"><b>'+esc(o.num)+'</b><span class="badge '+(atrasada?'bred':'bgy')+'">'+(o.entrega?(atrasada?'Atrasada · ':'Entrega ')+dBR(o.entrega):'Sem data')+'</span></div>'+
+  var th=(o.imagem_path&&_kbTh[o.imagem_path])?'<img class="kbth" alt="Imagem da OP" src="'+esc(_kbTh[o.imagem_path])+'">':'';
+  d.innerHTML='<div class="kbh"><span class="kbnum">'+th+'<b>'+esc(o.num)+'</b></span><span class="badge '+(atrasada?'bred':'bgy')+'">'+(o.entrega?(atrasada?'Atrasada · ':'Entrega ')+dBR(o.entrega):'Sem data')+'</span></div>'+
     '<div class="kbcli">'+esc(o.cliente)+'</div>'+
     (prods?'<div class="kbp">'+prods+'</div>':'')+
     '<div class="kbm">'+(o.total_pecas||0)+' peças'+((o.personalizacao&&o.personalizacao!=='Nenhuma')?' · '+esc(o.personalizacao):'')+'</div>'+
@@ -1111,6 +1168,7 @@ function kbCard(o,hojeS){
     (rodape?'<div class="kbm">'+rodape+'</div>':'')+
     '<div class="kbb"></div>';
   var bar=d.querySelector('.kbb'),ed=kbEdita();
+  var thEl=d.querySelector('.kbth');if(thEl)thEl.onclick=function(){imgModal(o.id);};
   if(ed){
     var be=document.createElement('button');be.className='btn bs sm';be.textContent='Editar';
     be.onclick=function(){g('mc').innerHTML=ld();pgOP(o.id);};
@@ -1203,20 +1261,20 @@ async function cProd(mc){
   var r=await DB.from('produtos').select('*').order('nome');var prods=r.data||[];
   var card=document.createElement('div');card.className='card';
   card.innerHTML=`<div class="ct">Novo produto</div>
-    <div class="row"><div class="f"><label>Nome * (max 50)</label><input id="pn" maxlength="50"></div><div class="f"><label>Preço R$</label><input type="number" id="pv" step="0.01" min="0" placeholder="0,00"></div></div>
+    <div class="row"><div class="f"><label>Nome * (max 50)</label><input id="pn" maxlength="50"></div><div class="f"><label>Preço R$</label><input type="number" id="pv" step="0.01" min="0" placeholder="0,00"></div><div class="f"><label>Valor da costura R$ (pago à faccionista, por peça)</label><input type="number" id="pvc" step="0.01" min="0" placeholder="0,00"></div></div>
     <div class="row r1"><div class="f"><label>Descrição (max 200)</label><textarea id="pd" maxlength="200" rows="2"></textarea></div></div>
     <div class="frow"><button class="btn ba" id="btn-salvar-prod">Salvar produto</button></div>`;
   card.querySelector('#btn-salvar-prod').onclick=saveProd;
 
   var lista=document.createElement('div');lista.className='card';lista.style.cssText='padding:0;margin-top:0';
   lista.innerHTML=`<div style="padding:8px 12px;border-bottom:1px solid var(--b);font-size:12px;font-weight:700;color:var(--g)">Produtos (${prods.length})</div>
-    <div class="tw"><table><thead><tr><th>Nome</th><th>Preço</th><th>Ações</th></tr></thead><tbody id="prod-rows"></tbody></table></div>`;
+    <div class="tw"><table><thead><tr><th>Nome</th><th>Preço</th><th>Costura (faccionista)</th><th>Ações</th></tr></thead><tbody id="prod-rows"></tbody></table></div>`;
   mc.appendChild(card);mc.appendChild(lista);
 
   var tbody=lista.querySelector('#prod-rows');
   prods.forEach(function(p){
     var tr=document.createElement('tr');
-    tr.innerHTML='<td><b>'+esc(p.nome)+'</b>'+(p.descricao?'<br><small style="color:var(--m)">'+esc(p.descricao)+'</small>':'')+'</td><td style="color:var(--g);font-weight:700">'+R(p.valor_venda||0)+'</td><td></td>';
+    tr.innerHTML='<td><b>'+esc(p.nome)+'</b>'+(p.descricao?'<br><small style="color:var(--m)">'+esc(p.descricao)+'</small>':'')+'</td><td style="color:var(--g);font-weight:700">'+R(p.valor_venda||0)+'</td><td style="font-weight:700">'+R(p.valor_costura||0)+'</td><td></td>';
     var td=tr.lastElementChild;
     var be=document.createElement('button');be.className='btn bs sm';be.textContent='Editar';be.onclick=function(){editProd(p.id);};td.appendChild(be);
     td.appendChild(document.createTextNode(' '));
@@ -1226,7 +1284,7 @@ async function cProd(mc){
 }
 async function saveProd(){
   var n=v('pn').trim();if(!n){alert('Informe o nome.');return;}
-  var r=await DB.from('produtos').insert({nome:n,descricao:v('pd'),valor_venda:fv('pv'),insumos:[]});
+  var r=await DB.from('produtos').insert({nome:n,descricao:v('pd'),valor_venda:fv('pv'),valor_costura:fv('pvc'),insumos:[]});
   if(r.error){alert('Erro: '+r.error.message);return;}
   alert('Produto salvo!');pgCad('prod');
 }
@@ -1281,12 +1339,126 @@ function editFac(f){
     closeM();alert('Faccionista atualizada!');pgCad('fac');
   };
 }
+// ━━ PRODUÇÃO E PAGAMENTO DAS COSTUREIRAS ━━
+var CST_ORD=['Corte','Designer','Personalização','Silk','Costura','Revisão','Concluída'];
+function passouCostura(etAnt,etNova){return etAnt==='Costura'&&CST_ORD.indexOf(etNova)>CST_ORD.indexOf('Costura');}
+async function _precosCostura(){
+  var r=await DB.from('produtos').select('id,valor_costura'),m={};
+  (r.data||[]).forEach(function(p){m[p.id]=parseFloat(p.valor_costura)||0;});return m;
+}
+function valorReg(rg,pr){
+  if(rg.pago)return {total:parseFloat(rg.valor)||0,sem:0};
+  var t=0,sem=0;
+  (rg.itens||[]).forEach(function(i){var u=(i.valor_unit!=null)?parseFloat(i.valor_unit):pr[i.produto_id];if(!(u>0))sem++;t+=(i.quantidade||0)*(u||0);});
+  return {total:t,sem:sem};
+}
+// registra a OP no controle da costureira quando ela volta da costura e segue para a próxima etapa
+async function registrarCostura(opNum){
+  try{
+    var r=await DB.from('ops').select('id,num,cliente,total_pecas,produtos,faccionista_id,faccionista_nome').eq('num',opNum).single();
+    var o=r.data;if(!o||!o.faccionista_id)return;
+    var pr=await _precosCostura();
+    var itens=(o.produtos||[]).map(function(p){return {produto_id:p.produto_id||null,nome:p.nome,quantidade:p.quantidade||0,valor_unit:(p.produto_id&&pr[p.produto_id]!=null)?pr[p.produto_id]:null};});
+    await DB.from('producao_costura').insert({faccionista_id:o.faccionista_id,faccionista_nome:o.faccionista_nome,op_id:o.id,op_num:o.num,cliente:o.cliente,pecas:o.total_pecas||0,itens:itens,registrado_por:U.nome});
+  }catch(e){}
+}
+async function importarCostura(){
+  var ro=await DB.from('ops').select('num,faccionista_id,etapa'),rp=await DB.from('producao_costura').select('op_num');
+  var ja={};(rp.data||[]).forEach(function(x){ja[x.op_num]=1;});
+  var lista=(ro.data||[]).filter(function(o){return o.faccionista_id&&(o.etapa==='Revisão'||o.etapa==='Concluída')&&!ja[o.num];});
+  if(!lista.length){alert('Nenhuma OP pendente de importação: todas as OPs que já passaram pela costura estão no controle.');return;}
+  if(!confirm(lista.length+' OP(s) com faccionista já passaram da costura e ainda não estão no controle ('+lista.slice(0,8).map(function(o){return o.num;}).join(', ')+(lista.length>8?'...':'')+').\n\nImportar como PENDENTES de pagamento? Se alguma já foi paga por fora, você marca como paga depois.'))return;
+  for(var k=0;k<lista.length;k++)await registrarCostura(lista[k].num);
+  alert(lista.length+' OP(s) importada(s).');pgCad('fac');
+}
+function _uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});}
+function _dtBR(x){return x?new Date(x).toLocaleDateString('pt-BR'):'--';}
+var _htmlBase='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;font-size:12px;padding:22px;color:#1a1d23}h1{font-size:16px;color:#1a4a1f;margin:14px 0 8px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left}th{background:#f1f1f1;font-size:11px}.r{text-align:right}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #1a4a1f;padding-bottom:10px;margin-bottom:10px}.logo{background:#1a4a1f;color:#fff;padding:7px 12px;border-radius:5px;font-weight:800}@media print{.np{display:none}}</style></head><body>';
+function _cabPDF(titulo){return '<div class="hdr"><div><div class="logo">NorteSul Uniformes e Confecções</div><div style="font-size:10px;color:#888;margin-top:3px">CNPJ 57.455.801/0001-69</div></div><div style="text-align:right"><b style="font-size:14px;color:#1a4a1f">'+titulo+'</b><div style="font-size:11px;color:#666">Emitido em '+_dtBR(new Date().toISOString())+' por '+esc(U.nome)+'</div></div></div>';}
+function _linhaItens(itens){return (itens||[]).map(function(i){return esc(i.nome)+' × '+(i.quantidade||0)+(i.valor_unit!=null?' × '+R(i.valor_unit):'');}).join('<br>');}
+function comprovanteCostura(f,regs){
+  var tot=0,pc=0;
+  var linhas=regs.map(function(r){var v=parseFloat(r.valor)||0;tot+=v;pc+=r.pecas||0;return '<tr><td><b>'+esc(r.op_num)+'</b></td><td>'+esc(r.cliente)+'</td><td class="r">'+(r.pecas||0)+'</td><td style="font-size:10px">'+_linhaItens(r.itens)+'</td><td class="r">'+R(v)+'</td></tr>';}).join('');
+  var w=window.open('','_blank','width=800,height=900');if(!w)return;
+  w.document.write(_htmlBase+_cabPDF('COMPROVANTE DE PAGAMENTO — COSTURA')+
+    '<div style="margin:10px 0"><b>Faccionista:</b> '+esc(f.nome)+(f.telefone?' · '+esc(f.telefone):'')+'<br><b>Data do pagamento:</b> '+_dtBR(regs[0]&&regs[0].pago_em)+' · <b>Pago por:</b> '+esc(regs[0]&&regs[0].pago_por)+'</div>'+
+    '<table><thead><tr><th>OP</th><th>Cliente</th><th class="r">Peças</th><th>Itens</th><th class="r">Valor</th></tr></thead><tbody>'+linhas+'</tbody><tfoot><tr><th colspan="2">TOTAL</th><th class="r">'+pc+'</th><th></th><th class="r">'+R(tot)+'</th></tr></tfoot></table>'+
+    '<div style="display:flex;gap:40px;margin-top:50px"><div style="flex:1;border-top:1px solid #555;padding-top:4px;text-align:center">'+esc(f.nome)+' (recebi)</div><div style="flex:1;border-top:1px solid #555;padding-top:4px;text-align:center">NorteSul Uniformes</div></div>'+
+    '<div class="np" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1a4a1f;color:#fff;border:none;padding:9px 22px;border-radius:5px;font-weight:700;cursor:pointer">Imprimir / PDF</button></div></body></html>');
+  w.document.close();
+}
+async function pdfProducaoFac(f){
+  var rs=await Promise.all([DB.from('producao_costura').select('*').eq('faccionista_id',f.id).order('registrado_em',{ascending:true}),_precosCostura()]);
+  var regs=rs[0].data||[],pr=rs[1],pecas=0,pago=0,aPagar=0;
+  var linhas=regs.map(function(r){var vl=valorReg(r,pr).total;pecas+=r.pecas||0;if(r.pago)pago+=vl;else aPagar+=vl;
+    return '<tr><td>'+_dtBR(r.registrado_em)+'</td><td><b>'+esc(r.op_num)+'</b></td><td>'+esc(r.cliente)+'</td><td class="r">'+(r.pecas||0)+'</td><td class="r">'+R(vl)+'</td><td>'+(r.pago?'Pago em '+_dtBR(r.pago_em):'<b style="color:#b92c2c">Pendente</b>')+'</td></tr>';}).join('');
+  var w=window.open('','_blank','width=800,height=900');if(!w)return;
+  w.document.write(_htmlBase+_cabPDF('PRODUÇÃO — COSTUREIRA')+
+    '<div style="margin:10px 0"><b>'+esc(f.nome)+'</b>'+(f.telefone?' · '+esc(f.telefone):'')+(f.endereco?'<br>'+esc(f.endereco):'')+'</div>'+
+    '<div style="display:flex;gap:10px;margin:8px 0"><div style="flex:1;border:1px solid #ccc;padding:8px"><div style="font-size:10px;color:#666">PEÇAS PRODUZIDAS</div><b style="font-size:16px">'+pecas+'</b></div><div style="flex:1;border:1px solid #ccc;padding:8px"><div style="font-size:10px;color:#666">VALOR JÁ PAGO</div><b style="font-size:16px;color:#1a6b3a">'+R(pago)+'</b></div><div style="flex:1;border:1px solid #ccc;padding:8px"><div style="font-size:10px;color:#666">A PAGAR</div><b style="font-size:16px;color:#b92c2c">'+R(aPagar)+'</b></div></div>'+
+    '<h1>OPs produzidas</h1><table><thead><tr><th>Registro</th><th>OP</th><th>Cliente</th><th class="r">Peças</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>'+(linhas||'<tr><td colspan="6" style="text-align:center;color:#888">Nenhum registro.</td></tr>')+'</tbody></table>'+
+    '<div class="np" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1a4a1f;color:#fff;border:none;padding:9px 22px;border-radius:5px;font-weight:700;cursor:pointer">Imprimir / PDF</button></div></body></html>');
+  w.document.close();
+}
+async function fPagar(fid){
+  var rs=await Promise.all([DB.from('faccionistas').select('*').eq('id',fid).single(),DB.from('producao_costura').select('*').eq('faccionista_id',fid).order('registrado_em',{ascending:true}),_precosCostura()]);
+  var f=rs[0].data,regs=rs[1].data||[],pr=rs[2];if(!f)return;
+  var pend=regs.filter(function(r){return !r.pago;}),grupos={};
+  regs.filter(function(r){return r.pago;}).forEach(function(r){(grupos[r.pagamento_id||'sem']=grupos[r.pagamento_id||'sem']||[]).push(r);});
+  var htmlP=pend.map(function(r){var vr=valorReg(r,pr);return '<tr><td><input type="checkbox" class="pg-ck" data-id="'+r.id+'" checked></td><td><b>'+esc(r.op_num)+'</b></td><td>'+esc(r.cliente)+'</td><td>'+(r.pecas||0)+'</td><td style="font-size:10px">'+_linhaItens((r.itens||[]).map(function(i){return Object.assign({},i,{valor_unit:i.valor_unit!=null?i.valor_unit:pr[i.produto_id]});}))+'</td><td style="font-weight:700">'+R(vr.total)+(vr.sem?' <span class="badge bred" title="Produto sem valor de costura cadastrado">sem valor</span>':'')+'</td></tr>';}).join('');
+  var gk=Object.keys(grupos).sort(function(a,b){return String(grupos[b][0].pago_em).localeCompare(String(grupos[a][0].pago_em));});
+  var htmlH=gk.map(function(k){var gr=grupos[k],t=gr.reduce(function(a,r){return a+(parseFloat(r.valor)||0);},0);return '<tr><td>'+_dtBR(gr[0].pago_em)+'</td><td>'+gr.map(function(r){return esc(r.op_num);}).join(', ')+'</td><td>'+R(t)+'</td><td>'+esc(gr[0].pago_por)+'</td><td><button class="btn bs sm pg-comp" data-k="'+esc(k)+'">Comprovante</button></td></tr>';}).join('');
+  openM('<b style="font-size:14px;color:var(--g)">Pagamento — '+esc(f.nome)+'</b>'+
+    '<div style="font-size:11px;color:var(--m);margin:4px 0 8px">Só entram OPs que já voltaram da costura e foram para a etapa seguinte.</div>'+
+    (pend.length?'<div class="tw"><table><thead><tr><th></th><th>OP</th><th>Cliente</th><th>Peças</th><th>Itens</th><th>Valor</th></tr></thead><tbody>'+htmlP+'</tbody></table></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><span style="font-weight:700">Total selecionado</span><span id="pg-tot" style="font-size:20px;font-weight:900;color:var(--g)">R$ 0,00</span></div>'+
+      '<div class="frow"><button class="btn bs" onclick="closeM()">Fechar</button><button class="btn ba" id="btn-pagar">Marcar como pago e gerar comprovante</button></div>'
+      :'<div class="alert ai">Nenhuma OP pendente de pagamento.</div><div class="frow"><button class="btn bs" onclick="closeM()">Fechar</button></div>')+
+    (gk.length?'<div class="sep" style="margin-top:12px">Pagamentos anteriores</div><div class="tw"><table><thead><tr><th>Data</th><th>OPs</th><th>Total</th><th>Pago por</th><th></th></tr></thead><tbody>'+htmlH+'</tbody></table></div>':''));
+  var cks=[].slice.call(document.querySelectorAll('#mc2 .pg-ck'));
+  function recalc(){var t=0;cks.forEach(function(c){if(c.checked){var r=pend.find(function(x){return x.id===c.dataset.id;});t+=valorReg(r,pr).total;}});var el=g('pg-tot');if(el)el.textContent=R(t);}
+  cks.forEach(function(c){c.onchange=recalc;});recalc();
+  [].slice.call(document.querySelectorAll('#mc2 .pg-comp')).forEach(function(b){b.onclick=function(){comprovanteCostura(f,grupos[b.dataset.k]);};});
+  if(pend.length)g('btn-pagar').onclick=async function(){
+    var sel=pend.filter(function(r){var c=cks.find(function(x){return x.dataset.id===r.id;});return c&&c.checked;});
+    if(!sel.length){alert('Selecione ao menos uma OP.');return;}
+    var semV=sel.filter(function(r){return valorReg(r,pr).sem>0;}).length;
+    if(semV&&!confirm(semV+' OP(s) têm produto sem valor de costura cadastrado e contam R$ 0,00 nesses itens. Continuar mesmo assim?'))return;
+    var pid=_uuid(),agora=new Date().toISOString(),pagos=[];
+    for(var k=0;k<sel.length;k++){
+      var rg=sel[k],itens=(rg.itens||[]).map(function(i){return Object.assign({},i,{valor_unit:i.valor_unit!=null?i.valor_unit:(pr[i.produto_id]||0)});});
+      var val=itens.reduce(function(a,i){return a+(i.quantidade||0)*(parseFloat(i.valor_unit)||0);},0);
+      var u=await DB.from('producao_costura').update({pago:true,pago_em:agora,pago_por:U.nome,pagamento_id:pid,valor:val,itens:itens}).eq('id',rg.id).select('id');
+      if(u.error||!u.data||!u.data.length){alert('Não consegui registrar o pagamento da '+rg.op_num+': '+(u.error?u.error.message:'permissão negada.'));break;}
+      pagos.push(Object.assign({},rg,{pago:true,pago_em:agora,pago_por:U.nome,pagamento_id:pid,valor:val,itens:itens}));
+    }
+    if(!pagos.length)return;
+    await au('PAGOU_COSTURA','producao_costura',f.nome,{ops:pagos.map(function(p){return p.op_num;}),total:pagos.reduce(function(a,p){return a+p.valor;},0)});
+    closeM();comprovanteCostura(f,pagos);pgCad('fac');
+  };
+}
+async function limpezaAnual(){
+  if(U.nivel!=='admin'){alert('Somente o Admin pode excluir registros.');return;}
+  var r=await DB.from('producao_costura').select('registrado_em,pago');
+  var anos={};(r.data||[]).forEach(function(x){if(x.pago){var a=String(x.registrado_em).slice(0,4);anos[a]=(anos[a]||0)+1;}});
+  var ks=Object.keys(anos).sort();
+  if(!ks.length){alert('Não há registros pagos para excluir.');return;}
+  openM('<b style="font-size:14px;color:var(--g)">Limpeza anual — registros de costura</b>'+
+    '<div class="alert ai" style="margin-top:10px">Exclui <b>só os registros já PAGOS</b> do ano escolhido (os pendentes nunca são apagados). Baixe o PDF de produção de cada costureira antes — não há como desfazer.</div>'+
+    '<div class="row r1"><div class="f"><label>Ano</label><select id="la-ano">'+ks.map(function(a){return '<option value="'+a+'">'+a+' — '+anos[a]+' registro(s) pago(s)</option>';}).join('')+'</select></div></div>'+
+    '<div class="frow"><button class="btn bs" onclick="closeM()">Cancelar</button><button class="btn br2" id="btn-la">Excluir registros pagos do ano</button></div>');
+  g('btn-la').onclick=async function(){
+    var a=v('la-ano');
+    if(!confirm('Excluir DEFINITIVAMENTE os '+anos[a]+' registro(s) pago(s) de '+a+'?'))return;
+    var d=await DB.from('producao_costura').delete().eq('pago',true).gte('registrado_em',a+'-01-01T00:00:00Z').lte('registrado_em',a+'-12-31T23:59:59Z').select('id');
+    if(d.error){alert('Erro: '+d.error.message);return;}
+    await au('LIMPEZA_COSTURA','producao_costura',a,{excluidos:(d.data||[]).length});
+    closeM();alert((d.data||[]).length+' registro(s) excluído(s).');pgCad('fac');
+  };
+}
 async function cFac(mc){
-  var rs=await Promise.all([DB.from('faccionistas').select('*').order('nome'),DB.from('ops').select('faccionista_id,total_pecas,num')]);
-  var facs=rs[0].data||[],ops=rs[1].data||[];
-  var byF={};
-  ops.forEach(function(o){if(o.faccionista_id){if(!byF[o.faccionista_id])byF[o.faccionista_id]={pcs:0,ops:[]};byF[o.faccionista_id].pcs+=o.total_pecas||0;byF[o.faccionista_id].ops.push(o.num);}});
-
+  var rs=await Promise.all([DB.from('faccionistas').select('*').order('nome'),DB.from('producao_costura').select('*'),_precosCostura()]);
+  var facs=rs[0].data||[],regs=rs[1].data||[],pr=rs[2];
   var form=document.createElement('div');form.className='card';
   form.innerHTML='<div class="ct">Adicionar Faccionista</div>'+
     '<div class="row r1"><div class="f"><label>Nome *</label><input id="fn" placeholder="Nome"></div></div>'+
@@ -1294,33 +1466,35 @@ async function cFac(mc){
     '<div class="row r1"><div class="f"><label>Tabela de valores (anexo)</label><input type="file" id="fanexo" accept="'+ACEITA_ANEXO+'"><small style="color:var(--m);font-size:10px">Até 5 MB. Usada para calcular a folha da costureira.</small></div></div>'+
     '<div class="frow"><button class="btn ba" id="btn-fac">Adicionar</button></div>';
   form.querySelector('#btn-fac').onclick=addFac;
-
-  var lista=document.createElement('div');lista.className='card';lista.style.padding='0';
-  lista.innerHTML='<div style="padding:8px 12px;border-bottom:1px solid var(--b);font-size:12px;font-weight:700;color:var(--g)">Faccionistas ('+facs.length+')</div>'+
-    '<div class="tw"><table><thead><tr><th>Nome</th><th>Contato</th><th>Tabela de valores</th><th>Peças</th><th>OPs</th><th></th></tr></thead><tbody id="fac-rows"></tbody></table></div>';
-  mc.appendChild(form);mc.appendChild(lista);
-
-  var tbody=lista.querySelector('#fac-rows');
+  var tool=document.createElement('div');tool.className='card';tool.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  tool.innerHTML='<b style="font-size:13px;color:var(--g);margin-right:auto">Faccionistas ('+facs.length+') — produção e pagamento</b>';
+  var bi=document.createElement('button');bi.className='btn bs sm';bi.id='btn-imp-cst';bi.textContent='Importar OPs que já passaram pela costura';bi.onclick=importarCostura;tool.appendChild(bi);
+  if(U.nivel==='admin'){var bl=document.createElement('button');bl.className='btn br2 sm';bl.id='btn-limpeza';bl.textContent='Limpeza anual (Admin)';bl.onclick=limpezaAnual;tool.appendChild(bl);}
+  var grid=document.createElement('div');grid.className='fcg';
+  mc.appendChild(form);mc.appendChild(tool);mc.appendChild(grid);
   facs.forEach(function(f){
-    var d=byF[f.id]||{pcs:0,ops:[]};
-    var tr=document.createElement('tr');
-    tr.innerHTML='<td><b>'+esc(f.nome)+'</b></td>'+
-      '<td style="font-size:11px">'+(f.telefone?esc(f.telefone):'--')+(f.endereco?'<br><span style="color:var(--m)">'+esc(f.endereco)+'</span>':'')+'</td>'+
-      '<td></td>'+
-      '<td style="font-weight:700;color:var(--g)">'+d.pcs+'</td>'+
-      '<td style="font-size:11px;color:var(--m)">'+(d.ops.slice(0,5).join(', ')||'--')+'</td><td></td>';
-    var tds=tr.querySelectorAll('td');
-    if(f.tabela_path){
-      var bv=document.createElement('button');bv.className='btn bs sm';bv.textContent='Abrir '+(f.tabela_nome||'tabela');
-      bv.onclick=function(){abrirTabela(f.tabela_path);};tds[2].appendChild(bv);
-    }else{tds[2].innerHTML='<span style="color:var(--m);font-size:11px">sem anexo</span>';}
-    var acoes=tds[5];
-    var be=document.createElement('button');be.className='btn bs sm';be.textContent='Editar';be.onclick=function(){editFac(f);};acoes.appendChild(be);
-    acoes.appendChild(document.createTextNode(' '));
-    var bd=document.createElement('button');bd.className='btn br2 sm';bd.textContent='Excluir';
-    bd.onclick=function(){if(!confirm('Excluir '+f.nome+'?'))return;DB.from('faccionistas').delete().eq('id',f.id).then(function(){pgCad('fac');});};
-    acoes.appendChild(bd);
-    tbody.appendChild(tr);
+    var meus=regs.filter(function(r){return r.faccionista_id===f.id;}),pend=meus.filter(function(r){return !r.pago;});
+    var pecas=meus.reduce(function(a,r){return a+(r.pecas||0);},0),aPagar=0,sem=0;
+    pend.forEach(function(r){var vr=valorReg(r,pr);aPagar+=vr.total;sem+=vr.sem;});
+    var c=document.createElement('div');c.className='card fc';c.dataset.fid=f.id;
+    c.innerHTML='<div style="font-size:15px;font-weight:800;color:var(--g)">'+esc(f.nome)+'</div>'+
+      '<div class="fcm">'+(f.telefone?esc(f.telefone):'sem telefone')+'</div><div class="fcm">'+(f.endereco?esc(f.endereco):'sem endereço')+'</div>'+
+      '<div class="fcm fc-tab" style="margin:6px 0"></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px"><span>Peças produzidas</span><b class="fc-pecas">'+pecas+'</b></div>'+
+      '<div style="font-size:11px;margin:5px 0"><span style="color:var(--m)">OPs a pagar:</span> '+(pend.length?pend.map(function(r){return '<span class="badge bgy">'+esc(r.op_num)+'</span>';}).join(' '):'<span style="color:var(--m)">nenhuma</span>')+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 8px;padding:7px 9px;background:var(--bg);border-radius:6px"><span style="font-size:12px;font-weight:700">A pagar</span><b class="fc-valor" style="font-size:18px;color:'+(aPagar>0?'var(--r)':'var(--ok)')+'">'+R(aPagar)+'</b></div>'+
+      (sem?'<div class="alert" style="background:var(--br);color:var(--r);font-size:11px;padding:4px 8px">'+sem+' item(ns) sem valor de costura no cadastro de produtos.</div>':'')+
+      '<div class="fc-acoes" style="display:flex;gap:5px;flex-wrap:wrap"></div>';
+    var tb=c.querySelector('.fc-tab');
+    if(f.tabela_path){var bv=document.createElement('button');bv.className='btn bs sm';bv.textContent='Tabela: '+(f.tabela_nome||'abrir');bv.onclick=function(){abrirTabela(f.tabela_path);};tb.appendChild(bv);}
+    else tb.innerHTML='<span style="color:var(--m)">Tabela de valores: sem anexo</span>';
+    var ac=c.querySelector('.fc-acoes');
+    function btn(t,cl,fn,cls){var b=document.createElement('button');b.className='btn '+cl+' sm';if(cls)b.dataset.a=cls;b.textContent=t;b.onclick=fn;ac.appendChild(b);}
+    btn('Pagamento','ba',function(){fPagar(f.id);},'pagar');
+    btn('PDF produção','bs',function(){pdfProducaoFac(f);},'pdf');
+    btn('Editar','bs',function(){editFac(f);},'editar');
+    btn('Excluir','br2',function(){if(!confirm('Excluir '+f.nome+'? O histórico de produção dela é mantido.'))return;DB.from('faccionistas').delete().eq('id',f.id).then(function(){pgCad('fac');});},'excluir');
+    grid.appendChild(c);
   });
 }
 
